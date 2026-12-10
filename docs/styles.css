@@ -64,7 +64,6 @@ h2 { font-size: clamp(1.65rem, 2.8vw, 2.18rem); font-weight: 760; line-height: 1
 .release-notes h3 { font-size: 1.35rem; line-height: 1.4; }
 .release-note-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem clamp(1rem, 4vw, 2.5rem); margin-top: .8rem; }
 .release-note { padding-top: .75rem; border-top: 1px solid var(--border); }
-.release-note + .release-note { margin-top: 1rem; }
 .release-note-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .65rem; }
 .release-note h4 { margin: 0; font-size: 1.06rem; }
 .release-note time { font-size: .875rem; color: var(--muted); }

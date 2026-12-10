@@ -49,7 +49,7 @@
       <div class="wrap">
         <div class="section-head">
           <h2 id="download-title">下载 Reverse SSH</h2>
-          <a class="text-link" id="latest-release" href="https://github.com/AdemJensen/Reverse-SSH/releases/latest">最新正式版 v1.5.3</a>
+          <a class="text-link" id="latest-release" href="https://github.com/AdemJensen/Reverse-SSH/releases/latest">最新正式版 v1.5.4</a>
         </div>
         <div class="packages">
           <article class="package">
@@ -71,27 +71,19 @@
         <section class="release-notes" aria-labelledby="release-notes-title">
           <h3 id="release-notes-title">发布说明</h3>
           <div class="release-note-grid">
-            <div>
-              <article class="release-note">
-                <div class="release-note-heading">
-                  <h4>v1.5.3</h4>
-                  <time datetime="2026-11-23">2026 年 11 月 23 日</time>
-                </div>
-                <ul>
-                  <li>新增「无限重试」。开启自动重连后，首次连接和断线恢复时，遇到服务器拒绝远端监听也会继续尝试。</li>
-                  <li>后台记录 SSH 连接、握手、端口监听、断开和重试。可在「关于」中查看占用、设置容量上限、导出 ZIP 或清空日志。</li>
-                </ul>
-                <a class="text-link" href="https://github.com/AdemJensen/Reverse-SSH/releases/tag/v1.5.3">在 GitHub 查看 v1.5.3 发布说明</a>
-              </article>
-              <article class="release-note">
-                <h4>未发布</h4>
-                <ul>
-                  <li>开启开机启动时检查旧版启动项，可在确认移除旧启动项后启用当前版本。</li>
-                  <li>日志 ZIP 包含版本信息，可选择附带脱敏配置和电脑信息，两项默认勾选。</li>
-                  <li>「关于」显示版本、Arch 和 Build。</li>
-                </ul>
-              </article>
-            </div>
+            <article class="release-note">
+              <div class="release-note-heading">
+                <h4>v1.5.4</h4>
+                <time datetime="2026-12-10">2026 年 12 月 10 日</time>
+              </div>
+              <ul>
+                <li>修复旧版启动项影响新版随系统登录启动的问题。启用「开机启动」时，可确认移除旧启动项并启用当前版本。</li>
+                <li>诊断日志 ZIP 包含版本、Arch 和 Build。导出时默认附带脱敏配置和电脑信息，两项可分别取消。</li>
+                <li>「关于」显示当前版本、Arch 和 Build。</li>
+                <li><code>make release</code> 可生成三个发布包，构建号默认使用 <code>YYYYMMDD-HASH</code> 格式。</li>
+              </ul>
+              <a class="text-link" href="https://github.com/AdemJensen/Reverse-SSH/releases/tag/v1.5.4">在 GitHub 查看 v1.5.4 发布说明</a>
+            </article>
             <figure class="release-preview">
               <img src="assets/reverse-ssh-diagnostics.png" width="1056" height="882" loading="lazy" alt="开发版的「关于」面板，显示版本、Arch、Build 和诊断日志管理。">
               <figcaption>开发版的「关于」与诊断日志设置</figcaption>
