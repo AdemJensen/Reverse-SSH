@@ -3,6 +3,7 @@ package control
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net"
 	"net/http"
@@ -16,6 +17,7 @@ import (
 	"testing"
 	"time"
 
+	"reversessh/internal/startup"
 	"reversessh/internal/ui"
 )
 
@@ -94,6 +96,56 @@ func TestLocalInterfaceAndLoginSettings(t *testing.T) {
 		body = request("POST", "api/autostart", "", `{"enabled":false}`, 200)
 		if err := json.Unmarshal(body, &state); err != nil || state.AutoStart {
 			t.Fatalf("login startup registration remained: %s, %v", body, err)
+		}
+
+		launchAgents := filepath.Join(os.Getenv("HOME"), "Library", "LaunchAgents")
+		current := filepath.Join(launchAgents, "com.reversessh.desktop.plist")
+		alias := filepath.Join(launchAgents, "legacy-client.plist")
+		unrelated := filepath.Join(launchAgents, "other-client.plist")
+		legacyBinary := filepath.Join(t.TempDir(), "ReverseSSH")
+		if err := os.WriteFile(legacyBinary, []byte("legacy executable"), 0700); err != nil {
+			t.Fatal(err)
+		}
+		writeAgent := func(path, label, target string) {
+			contents := fmt.Sprintf(`<plist><dict><key>Label</key><string>%s</string><key>ProgramArguments</key><array><string>%s</string><string>--autostart</string></array><key>RunAtLoad</key><true/></dict></plist>`, label, target)
+			if err := os.WriteFile(path, []byte(contents), 0600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		writeAgent(current, "com.reversessh.desktop", legacyBinary)
+		writeAgent(alias, "legacy-client", "/old/Reverse SSH.app/Contents/MacOS/ReverseSSH")
+		writeAgent(unrelated, "other-client", "/another/App")
+		readConflict := func(body []byte) startup.Conflict {
+			var response struct{ Conflict startup.Conflict }
+			if err := json.Unmarshal(body, &response); err != nil || len(response.Conflict.Entries) != 2 || response.Conflict.Token == "" {
+				t.Fatalf("login startup conflict missing: %s, %v", body, err)
+			}
+			return response.Conflict
+		}
+		conflict := readConflict(request("POST", "api/autostart", "", `{"enabled":true}`, 200))
+		body = request("GET", "api/state", "", "", 200)
+		if err := json.Unmarshal(body, &state); err != nil || state.AutoStart {
+			t.Fatalf("checking the conflict enabled login startup: %s, %v", body, err)
+		}
+		writeAgent(alias, "legacy-client", "/moved/Reverse SSH.app/Contents/MacOS/ReverseSSH")
+		confirm := func(token string) []byte {
+			return request("POST", "api/autostart", "", fmt.Sprintf(`{"enabled":true,"confirmation":%q}`, token), 200)
+		}
+		updated := readConflict(confirm(conflict.Token))
+		if updated.Token == conflict.Token {
+			t.Fatal("updated startup registration had the same confirmation token")
+		}
+		body = confirm(updated.Token)
+		if err := json.Unmarshal(body, &state); err != nil || !state.AutoStart {
+			t.Fatalf("confirmed migration did not enable login startup: %s, %v", body, err)
+		}
+		if _, err := os.Stat(alias); !os.IsNotExist(err) {
+			t.Fatalf("confirmed old startup entry was not removed: %v", err)
+		}
+		for _, path := range []string{unrelated, legacyBinary} {
+			if _, err := os.Stat(path); err != nil {
+				t.Fatalf("affected unrelated file %s: %v", path, err)
+			}
 		}
 	}
 	listener, err := net.Listen("tcp4", "127.0.0.1:0")

@@ -57,6 +57,7 @@ Reverse SSH 是 macOS 和 Windows 上的 SSH 反向转发工具，**仅支持 TC
 
 - 关闭主窗口后，应用会在后台继续运行，已连接的隧道保持打开。在 macOS 菜单栏或 Windows 系统托盘中点击应用图标，可重新打开窗口或退出。退出会断开所有转发。
 - 开启「开机启动」后，应用会在用户登录系统时在后台启动，只显示菜单栏或系统托盘图标。手动打开应用时会显示主窗口。应用已在后台运行时，手动打开会唤回同一个窗口。
+- 开启时如果发现旧版 Reverse SSH 的启动项，应用会列出冲突项。选择「删除并开启」会移除旧启动项，再为当前版本开启开机启动。选择「保留并取消」会中止本次设置。
 - 同时启用「登录后自动连接」并保存配置后，应用会在后台连接已保存的端口。需要核对服务器指纹或手动输入凭据时，可打开主窗口查看连接状态。
 - 自动连接可使用无口令的私钥、登录时已载入密钥的 OpenSSH Agent，或在本机配置中保存的 SSH 密码。私钥口令需手动输入。
 - 在「运行设置」中同时开启「自动重连」和「无限重试」，可在服务器拒绝远端监听时继续尝试。首次连接和断线重连时都有效。每轮从等待 2 秒开始，连续失败时逐步延长到最多 30 秒，直到连接成功或手动断开。认证失败和服务器指纹异常仍需手动处理。
@@ -65,7 +66,7 @@ Reverse SSH 是 macOS 和 Windows 上的 SSH 反向转发工具，**仅支持 TC
 
 - 应用在后台持续记录 SSH 连接、握手、各端口监听、断开和重试。关闭窗口后，事件仍会写入本机。「连接记录」显示最近的连接状态，日志包包含更详细的事件和启动诊断。
 - 在「关于」的「诊断日志」区可以查看当前用量、保存容量上限、导出 ZIP 或清空日志。默认上限为 16 MiB，可设为 1–256 MiB。达到上限时会清理较早的日志。清空日志时，运行中的隧道会继续记录后续事件。
-- 日志包仅包含诊断日志，其中可能有服务器地址和转发端口。分享前可检查包里的内容。
+- 日志 ZIP 包含应用的版本、Arch 和 Build，这些信息也可以在「关于」中查看。导出时默认包含脱敏后的已保存配置和电脑信息（如操作系统版本、CPU 和内存），两项可分别取消勾选。配置报告省略密码，服务器地址仅保留首尾各 3 个字符，长度不超过 6 个字符的地址会完全遮盖。
 
 ## 导入和导出配置
 
@@ -93,11 +94,19 @@ Windows 构建会自动嵌入源码目录中的图标资源。若修改图标源
 
 ## 发布新版本
 
+在安装了 Go 和 Xcode 命令行工具的 macOS 上运行 `make release`，即可生成三个可上传到 GitHub Releases 的 ZIP。请指定本次发布的 `VERSION`。构建号默认由 UTC 构建日期和当前 Git 提交的短哈希组成，格式为 `YYYYMMDD-HASH`，也可以通过 `BUILD_NUMBER` 指定。输出目录默认是 `release/`，可以通过 `OUT_DIR` 修改。
+
+```sh
+make release VERSION=1.5.4
+```
+
+生成的文件是 `ReverseSSH-macOS-Universal.zip`、`ReverseSSH-Windows-x64.zip` 和 `ReverseSSH-Windows-ARM64.zip`。也可分别运行 `make release-macos`、`make release-windows-x64` 或 `make release-windows-arm64`。在支持 Go 交叉编译的其他系统上，可以单独生成 Windows ZIP。
+
 将待发布的提交推送后，创建并推送新的 `v主版本.次版本.修订号` 标签，例如：
 
 ```sh
-git tag -a v1.5.2 -m "Reverse SSH v1.5.2"
-git push origin v1.5.2
+git tag -a v1.5.4 -m "Reverse SSH v1.5.4"
+git push origin v1.5.4
 ```
 
 GitHub Actions 的 [Build and release](https://github.com/AdemJensen/Reverse-SSH/actions/workflows/release.yml) 会构建 macOS 通用版、Windows x64 和 Windows ARM64，并在三个 ZIP 全部通过检查后发布到 Releases。Pages 通过固定文件名下载 GitHub 标记的最新正式版，无需为每个版本更新网页。

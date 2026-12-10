@@ -2,6 +2,7 @@ package diagnostics
 
 import (
 	"archive/zip"
+	"encoding/json"
 	"errors"
 	"io"
 	"os"
@@ -9,8 +10,14 @@ import (
 	"strings"
 )
 
-// Export writes only recognized diagnostic logs into an atomically replaced ZIP.
-func (s *Store) Export(path string) error {
+// ArchiveEntry is a generated JSON report to include alongside the log files.
+type ArchiveEntry struct {
+	Name string
+	Data any
+}
+
+// Export writes recognized diagnostic logs and generated reports into an atomically replaced ZIP.
+func (s *Store) Export(path string, reports ...ArchiveEntry) error {
 	s.exportMu.Lock()
 	defer s.exportMu.Unlock()
 	path, err := s.exportPath(path)
@@ -35,6 +42,18 @@ func (s *Store) Export(path string) error {
 		archive := zip.NewWriter(file)
 		for _, name := range names {
 			if err := addToArchive(archive, root, name); err != nil {
+				archive.Close()
+				return err
+			}
+		}
+		for _, report := range reports {
+			entry, err := archive.Create(report.Name)
+			if err == nil {
+				encoder := json.NewEncoder(entry)
+				encoder.SetIndent("", "  ")
+				err = encoder.Encode(report.Data)
+			}
+			if err != nil {
 				archive.Close()
 				return err
 			}
@@ -156,6 +175,9 @@ func addToArchive(archive *zip.Writer, root *os.Root, name string) error {
 	entry, err := archive.Create(name)
 	if err != nil {
 		return err
+	}
+	if eventFilename.MatchString(name) {
+		return copyRedactedEvents(entry, file)
 	}
 	_, err = io.Copy(entry, file)
 	return err

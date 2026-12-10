@@ -12,7 +12,7 @@
     const release = await response.json();
     const tag = release?.tag_name;
     if (typeof tag === 'string' && /^v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/.test(tag)) {
-      link.textContent = `${tag} 发布说明`;
+      link.textContent = `最新正式版 ${tag}`;
     }
   } catch {
     // The static link still points to the latest release.

@@ -60,8 +60,14 @@ jobs:
             printf 'Expected a stable version such as 1.5.2.\n' >&2
             exit 1
           fi
+          if [[ -f scripts/build-number.sh ]]; then
+            build_number=$(sh scripts/build-number.sh)
+          else
+            # Historical tags still use the numeric macOS bundle build version.
+            build_number=$((1000 + GITHUB_RUN_NUMBER))
+          fi
           printf 'tag=%s\nversion=%s\nbuild_number=%s\ncommit=%s\n' \
-            "$tag" "$version" "$((1000 + GITHUB_RUN_NUMBER))" "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+            "$tag" "$version" "$build_number" "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   build:
     needs: metadata

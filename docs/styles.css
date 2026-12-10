@@ -60,6 +60,18 @@ h2 { font-size: clamp(1.65rem, 2.8vw, 2.18rem); font-weight: 760; line-height: 1
 .package p { margin-bottom: .85rem; }
 .button-package { margin-top: auto; border: 1px solid #bbd6ca; background: #eaf5ef; color: #155741; font-size: .9375rem; }
 .button-package:hover { border-color: #94c3b2; background: #dcefe5; }
+.release-notes { margin-top: clamp(2rem, 5vw, 3.35rem); }
+.release-notes h3 { font-size: 1.35rem; line-height: 1.4; }
+.release-note-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem clamp(1rem, 4vw, 2.5rem); margin-top: .8rem; }
+.release-note { padding-top: .75rem; border-top: 1px solid var(--border); }
+.release-note + .release-note { margin-top: 1rem; }
+.release-note-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .65rem; }
+.release-note h4 { margin: 0; font-size: 1.06rem; }
+.release-note time { font-size: .875rem; color: var(--muted); }
+.release-note ul { margin: .45rem 0 .6rem; padding-inline-start: 1.25rem; color: var(--muted); }
+.release-note li + li { margin-top: .25rem; }
+.release-preview img { width: 100%; height: auto; border: 1px solid var(--border); border-radius: .65rem; }
+.release-preview figcaption { margin-top: .3rem; color: var(--muted); font-size: .875rem; }
 
 .workflow { background: #f3f8f5; border-block: 1px solid var(--border); }
 .workflow-inner { display: grid; grid-template-columns: minmax(0, 1.26fr) minmax(16rem, .82fr); align-items: center; gap: clamp(2rem, 7vw, 6rem); }
@@ -105,7 +117,7 @@ h2 { font-size: clamp(1.65rem, 2.8vw, 2.18rem); font-weight: 760; line-height: 1
 }
 
 @media (max-width: 43rem) {
-  .packages, .steps, .workflow-inner, .examples, .guide-options { grid-template-columns: minmax(0, 1fr); }
+  .packages, .release-note-grid, .steps, .workflow-inner, .examples, .guide-options { grid-template-columns: minmax(0, 1fr); }
   .steps { gap: 1.15rem; }
   .package { padding: 1.2rem; }
   .package p { margin-bottom: .55rem; }

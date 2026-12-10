@@ -105,6 +105,7 @@ function announce(target, message = '', error = false) {
 
 const aboutActions = byId('aboutActions');
 const aboutButtons = Array.from(aboutActions.querySelectorAll('[data-about-page]'));
+const aboutMetadata = byId('aboutMetadata').querySelectorAll('[data-app-info]');
 aboutActions.addEventListener('click', async (event) => {
   const button = event.target.closest('[data-about-page]');
   if (!button || button.disabled) return;
@@ -127,6 +128,8 @@ const logLimitForm = byId('logLimitForm');
 const logMaxMiB = byId('logMaxMiB');
 const saveLogLimit = byId('saveLogLimit');
 const exportLogs = byId('exportLogs');
+const logExportDialog = byId('logExportDialog');
+const logExportForm = byId('logExportForm');
 const clearLogs = byId('clearLogs');
 const clearLogPrompt = byId('clearLogPrompt');
 
@@ -161,7 +164,7 @@ function revealClearLogPrompt(show) {
   (show ? byId('cancelClearLogs') : clearLogs).focus({ preventScroll: true });
 }
 
-async function runLogAction(kind) {
+async function runLogAction(kind, options = {}) {
   if (logOperation || !state?.diagnostics) return;
   const focused = document.activeElement;
   const pendingLabels = { limit: '正在保存日志上限…', export: '请选择日志 ZIP 的保存位置。', clear: '正在清空日志…' };
@@ -170,7 +173,8 @@ async function runLogAction(kind) {
   showDiagnostics();
   try {
     const settingLimit = kind === 'limit';
-    const result = await api(`logs/${kind}`, settingLimit ? 'PUT' : 'POST', settingLimit ? { maxMiB: logMaxMiB.valueAsNumber } : {});
+    const data = settingLimit ? { maxMiB: logMaxMiB.valueAsNumber } : options;
+    const result = await api(`logs/${kind}`, settingLimit ? 'PUT' : 'POST', data);
     if (kind === 'export') {
       announce('logActionMessage', result.saved ? '日志 ZIP 已导出。' : '已取消导出。');
     } else {
@@ -206,7 +210,19 @@ logLimitForm.addEventListener('submit', (event) => {
   event.preventDefault();
   if (logLimitForm.reportValidity()) runLogAction('limit');
 });
-exportLogs.addEventListener('click', () => runLogAction('export'));
+exportLogs.addEventListener('click', () => {
+  logExportForm.reset();
+  logExportDialog.showModal();
+});
+byId('cancelLogExport').addEventListener('click', () => logExportDialog.close());
+logExportForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  logExportDialog.close();
+  runLogAction('export', {
+    includeConfig: byId('logExportConfig').checked,
+    includeSystemInfo: byId('logExportSystem').checked,
+  });
+});
 clearLogs.addEventListener('click', () => revealClearLogPrompt(clearLogPrompt.hidden));
 byId('cancelClearLogs').addEventListener('click', () => revealClearLogPrompt(false));
 byId('confirmClearLogs').addEventListener('click', () => {
@@ -581,6 +597,10 @@ function showLogs(logs) {
 
 function showState(next) {
   state = next;
+  for (const metadata of aboutMetadata) {
+    const value = state.appInfo?.[metadata.dataset.appInfo] || '—';
+    if (metadata.textContent !== value) metadata.textContent = value;
+  }
   if (!edited) loadProfile(state.profile);
   if (!startupPending) {
     byId('autoStart').checked = Boolean(state.autoStart);
@@ -946,24 +966,55 @@ byId('commandForm').addEventListener('submit', async (event) => {
   }
 });
 
+const startupConflictDialog = byId('startupConflictDialog');
+byId('keepStartupItems').addEventListener('click', () => startupConflictDialog.close());
+byId('replaceStartupItems').addEventListener('click', () => startupConflictDialog.close('replace'));
+
+function confirmStartupReplacement(entries) {
+  const items = entries.map(({ name, target }) => {
+    const item = document.createElement('li');
+    item.textContent = target ? `${name} · ${target}` : name;
+    return item;
+  });
+  byId('startupConflicts').replaceChildren(...items);
+  startupConflictDialog.returnValue = '';
+  return new Promise((resolve) => {
+    startupConflictDialog.addEventListener('close', () => resolve(startupConflictDialog.returnValue === 'replace'), { once: true });
+    startupConflictDialog.showModal();
+  });
+}
+
 byId('autoStart').addEventListener('change', async (event) => {
-  const enabled = event.target.checked;
+  const toggle = event.target;
+  const enabled = toggle.checked;
+  const restoreFocus = document.activeElement === toggle;
+  toggle.checked = Boolean(state.autoStart);
   startupPending = true;
   stateVersion++;
   startupNotice = '';
   announce('settingsMessage');
   showControls();
+  let failed = false;
   try {
-    await api('autostart', 'POST', { enabled });
+    let result = await api('autostart', 'POST', { enabled });
+    while (result.conflict) {
+      const { entries, token } = result.conflict;
+      if (!await confirmStartupReplacement(entries)) {
+        startupNotice = '已保留已有开机启动项，本次未开启。';
+        return;
+      }
+      result = await api('autostart', 'POST', { enabled, confirmation: token });
+    }
+    toggle.checked = Boolean(result.autoStart);
     startupNotice = enabled ? '开机启动已开启。' : '开机启动已关闭。';
-    announce('settingsMessage', startupNotice);
   } catch (error) {
-    event.target.checked = !enabled;
     startupNotice = error.message;
-    announce('settingsMessage', startupNotice, true);
+    failed = true;
   } finally {
     startupPending = false;
+    announce('settingsMessage', startupNotice, failed);
     showControls();
+    if (restoreFocus && document.hasFocus() && document.activeElement === document.body) toggle.focus();
     await refreshState(true);
   }
 });

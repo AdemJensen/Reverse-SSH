@@ -8,6 +8,6 @@ func Enabled() (bool, error) {
 	return false, nil
 }
 
-func SetEnabled(bool) error {
-	return errors.New("仅在 macOS 和 Windows 上支持开机启动")
+func SetEnabled(bool, string) (*Conflict, error) {
+	return nil, errors.New("仅在 macOS 和 Windows 上支持开机启动")
 }

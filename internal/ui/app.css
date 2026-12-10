@@ -187,6 +187,9 @@ h2 { font-size: 15px; font-weight: 700; }
 .activity-list li[data-error="true"] { color: var(--danger); }
 .about { max-width: 590px; }
 .about-content { display: grid; justify-items: start; gap: 14px; padding: 18px 20px; color: var(--muted); }
+.about-metadata { display: flex; flex-wrap: wrap; gap: 7px 18px; margin: 0; font-size: 12px; }
+.about-metadata div { display: flex; flex-wrap: wrap; gap: 4px 7px; min-width: 0; }
+.about-metadata dd { margin: 0; color: var(--ink); font-family: var(--mono); overflow-wrap: anywhere; }
 .about-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .about-content .about-copyright { color: var(--muted); font-size: 12px; }
 .log-management { display: grid; gap: 10px; justify-items: start; width: 100%; min-width: 0; padding-top: 14px; border-top: 1px solid var(--line); }
@@ -201,12 +204,17 @@ h2 { font-size: 15px; font-weight: 700; }
 .log-limit-controls input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .log-clear-prompt { display: grid; gap: 8px; justify-items: start; padding: 9px 11px; border: 1px solid var(--line); border-radius: 7px; background: #fafcfc; font-size: 12px; }
 .log-clear-prompt .log-clear-confirm { color: var(--danger); }
+.log-export-options { display: grid; gap: 10px; margin-top: 15px; }
+.log-export-options label { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.log-export-options input { margin: 0; }
 
 dialog { width: min(calc(100vw - 32px), 460px); max-height: calc(100vh - 32px); border: 1px solid var(--line); border-radius: 13px; background: #fff; color: var(--ink); padding: 0; box-shadow: 0 15px 55px #091d2344; }
 dialog::backdrop { background: #102a2a77; }
 .dialog-content { padding: 21px; }
 .dialog-content h2 { font-size: 17px; }
 .dialog-content > p { margin-top: 7px; color: var(--muted); font-size: 13px; }
+.startup-conflicts { margin: 10px 0 0; padding-inline-start: 20px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.startup-conflicts li + li { margin-top: 6px; }
 .command-form label { display: block; margin-top: 13px; color: #344655; font-size: 12px; font-weight: 640; }
 .command-form textarea { display: block; width: 100%; margin-top: 5px; padding: 9px 10px; resize: vertical; border: 1px solid #ccd8d7; border-radius: 7px; background: #fcfdfd; color: var(--ink); font: 12px/1.55 var(--mono); }
 .command-form textarea:focus { border-color: var(--focus); outline: 2px solid #3b927a44; outline-offset: 0; }

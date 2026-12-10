@@ -38,8 +38,9 @@ if [ "$platform" = macos ]; then
   sh scripts/build-macos.sh "$contents" "$version" "$build_number"
   ditto -c -k --sequesterRsrc "$contents" "$staging/$asset"
 else
+  ldflags="-s -w -H windowsgui -X reversessh/internal/appinfo.version=$version -X reversessh/internal/appinfo.build=$build_number"
   GOOS=windows GOARCH="$arch" CGO_ENABLED=0 \
-    go build -trimpath -ldflags='-s -w -H windowsgui' -o "$contents/Reverse SSH.exe" .
+    go build -trimpath -ldflags="$ldflags" -o "$contents/Reverse SSH.exe" .
   copy_license github.com/Microsoft/go-winio LICENSE Go-winio.txt
   copy_license github.com/jchv/go-winloader LICENSE.md Go-winloader.txt
   copy_license github.com/wailsapp/go-webview2/webviewloader LICENSE Go-webview2.txt

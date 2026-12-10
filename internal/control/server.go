@@ -15,6 +15,7 @@ import (
 	"sync"
 	"time"
 
+	"reversessh/internal/appinfo"
 	"reversessh/internal/diagnostics"
 	"reversessh/internal/startup"
 	"reversessh/internal/tunnel"
@@ -71,6 +72,7 @@ type connectionStatus struct {
 }
 
 type responseState struct {
+	AppInfo                  appinfo.Info      `json:"appInfo"`
 	Profile                  profile           `json:"profile"`
 	Status                   connectionStatus  `json:"status"`
 	AutoStart                bool              `json:"autoStart"`
@@ -257,13 +259,17 @@ func (c *Controller) api(path string, w http.ResponseWriter, r *http.Request) {
 		}
 	case "POST api/autostart":
 		var req struct {
-			Enabled *bool `json:"enabled"`
+			Enabled      *bool  `json:"enabled"`
+			Confirmation string `json:"confirmation"`
 		}
 		if err = decode(r, &req); err == nil {
 			if req.Enabled == nil {
 				err = errors.New("请选择是否启用登录时启动。")
-			} else if e := startup.SetEnabled(*req.Enabled); e != nil {
+			} else if conflict, e := startup.SetEnabled(*req.Enabled, req.Confirmation); e != nil {
 				err = fmt.Errorf("无法更新登录启动：%w", e)
+			} else if conflict != nil {
+				writeJSON(w, map[string]*startup.Conflict{"conflict": conflict})
+				return
 			}
 		}
 	default:
@@ -374,6 +380,7 @@ func (c *Controller) state() responseState {
 		logs = append(logs, logEntry{Time: event.Time, Level: event.Level, Message: event.Message})
 	}
 	resp := responseState{
+		AppInfo: appinfo.Current(),
 		Profile: c.profile, Status: status, Logs: logs, Tests: c.testEndpoints(),
 		Diagnostics:              c.diagnostics.Stats(),
 		HasSavedPassword:         c.profile.hasSavedPassword(),
